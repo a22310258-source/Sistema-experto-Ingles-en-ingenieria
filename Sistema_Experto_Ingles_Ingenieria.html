@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sistema Experto – Traducción Técnica ES→EN (Ingeniería)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-card: #111827;
+      --accent: #38bdf8;
+      --accent-soft: #1d4ed8;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #1f2937;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1f2937 0, #020617 55%);
+      color: var(--text);
+    }
+
+    header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header h1 span.logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%, #f97316, #22c55e 45%, #38bdf8 80%);
+      display: inline-block;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 800px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: linear-gradient(145deg, #020617, #020617);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      padding: 16px 16px 18px;
+      box-shadow: 0 18px 35px rgba(0, 0, 0, 0.4);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.08);
+      color: var(--accent);
+      font-size: 0.7rem;
+      font-weight: 500;
+    }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: block;
+      margin-top: 8px;
+      margin-bottom: 4px;
+    }
+
+    textarea {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid #1f2937;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      background: #020617;
+      color: var(--text);
+      outline: none;
+      min-height: 150px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+    }
+
+    button {
+      margin-top: 12px;
+      width: 100%;
+      border-radius: 999px;
+      border: none;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--accent-soft), var(--accent));
+      color: #0b1120;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:hover {
+      filter: brightness(1.05);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .hint {
+      margin-top: 6px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    #results {
+      font-size: 0.85rem;
+    }
+
+    .result-block {
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.12), #020617);
+      border-radius: 14px;
+      padding: 10px 11px;
+      border: 1px solid #1f2937;
+      margin-top: 10px;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-size: 0.75rem;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #1f2937;
+      margin-right: 5px;
+    }
+
+    .tag span {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .result-block p {
+      margin: 5px 0;
+    }
+
+    .label-strong {
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .no-match {
+      margin-top: 6px;
+      color: var(--muted);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .pill {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      padding: 0 16px 18px;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>
+      <span class="logo"></span>
+      Sistema Experto – Traducción Técnica ES→EN (Ingeniería)
+    </h1>
+    <p>
+      Detecta términos técnicos en español usados en ingeniería y muestra su traducción correcta al inglés,
+      con explicación y ejemplo.
+    </p>
+  </header>
+
+  <main>
+    <!-- Panel izquierdo: entrada -->
+    <section class="card">
+      <h2>
+        Entrada de texto técnico (ES)
+        <span class="badge">Diccionario experto ES→EN</span>
+      </h2>
+
+      <div class="pill-row">
+        <span class="pill">Mecánica</span>
+        <span class="pill">Mecatrónica</span>
+        <span class="pill">Eléctrica</span>
+        <span class="pill">Mantenimiento</span>
+        <span class="pill">Automatización</span>
+      </div>
+
+      <label for="inputText">Escribe tu texto en español con palabras técnicas</label>
+      <textarea id="inputText"
+        placeholder="Ejemplo: El balero del eje presenta desgaste y la cadena no está bien alineada..."></textarea>
+
+      <button id="checkBtn">
+        Analizar texto y traducir términos técnicos
+      </button>
+
+      <p class="hint">
+        El sistema identificará términos como <em>balero, trinquete, variador, PLC, puesta a tierra</em> y mostrará
+        su equivalencia técnica en inglés, junto con una breve explicación y un ejemplo de uso.
+      </p>
+    </section>
+
+    <!-- Panel derecho: resultados -->
+    <section class="card">
+      <h2>Resultados del sistema experto</h2>
+      <p class="hint">
+        Si el texto contiene términos registrados en la base de conocimiento, verás su traducción y contexto. Puedes
+        ampliar el glosario agregando nuevos términos en el código.
+      </p>
+      <div id="results"></div>
+    </section>
+  </main>
+
+  <footer>
+    Sistema experto de demostración – puedes editar el arreglo <code>TECH_TERMS</code> para añadir más vocabulario.
+  </footer>
+
+  <script>
+    // ===============================
+    // SISTEMA EXPERTO TRADUCTOR TÉCNICO ES→EN
+    // ===============================
+
+    // BASE DE CONOCIMIENTO – TÉRMINOS TÉCNICOS
+    // Cada objeto define un término en ES, su traducción EN, área, explicación y ejemplo.
+
+    const TECH_TERMS = [
+      // ------- MECÁNICA / MECATRÓNICA (ELEMENTOS DE MÁQUINAS) -------
+      {
+        es: "balero",
+        en: "bearing",
+        area: "Mecánica / Mecatrónica",
+        explanation: "Elemento de máquina que reduce la fricción entre un eje y su soporte.",
+        example: "The shaft bearing is worn and must be replaced."
+      },
+      {
+        es: "baleros",
+        en: "bearings",
+        area: "Mecánica / Mecatrónica",
+        explanation: "Conjunto de rodamientos instalados en un sistema.",
+        example: "All bearings on the conveyor must be inspected regularly."
+      },
+      {
+        es: "rolamiento",
+        en: "bearing",
+        area: "Mecánica",
+        explanation: "Sinónimo de balero utilizado en varios países de Latinoamérica.",
+        example: "The bearing noise indicates possible internal damage."
+      },
+      {
+        es: "cojinete",
+        en: "bushing / bearing",
+        area: "Mecánica",
+        explanation: "Soporte para elementos giratorios, puede ser tipo buje o rodamiento.",
+        example: "The bushing reduces friction between the moving parts."
+      },
+      {
+        es: "buje",
+        en: "bushing",
+        area: "Mecánica",
+        explanation: "Elemento cilíndrico que sirve de apoyo para un eje.",
+        example: "This bronze bushing must be lubricated periodically."
+      },
+      {
+        es: "flecha",
+        en: "shaft",
+        area: "Mecánica",
+        explanation: "Eje que transmite movimiento y torque en un sistema.",
+        example: "The shaft is connected to the motor by a flexible coupling."
+      },
+      {
+        es: "eje",
+        en: "shaft",
+        area: "Mecánica",
+        explanation: "Elemento cilíndrico que transmite potencia o movimiento.",
+        example: "The output shaft is supported by two bearings."
+      },
+      {
+        es: "acoplamiento",
+        en: "coupling",
+        area: "Mecánica / Mecatrónica",
+        explanation: "Componente que une dos ejes para transmitir torque.",
+        example: "A flexible coupling compensates for small misalignments."
+      },
+      {
+        es: "banda",
+        en: "belt",
+        area: "Mecánica",
+        explanation: "Elemento flexible que transmite potencia entre poleas.",
+        example: "The belt must be tensioned to avoid slipping."
+      },
+      {
+        es: "faja",
+        en: "belt",
+        area: "Mecánica",
+        explanation: "Término usado para banda de transmisión en algunos países.",
+        example: "Check if the belt is aligned with both pulleys."
+      },
+      {
+        es: "polea",
+        en: "pulley",
+        area: "Mecánica",
+        explanation: "Rueda sobre la que se apoya una banda o cable.",
+        example: "The pulley diameter affects the speed ratio."
+      },
+      {
+        es: "cadena",
+        en: "chain / chain drive",
+        area: "Mecánica",
+        explanation: "Conjunto de eslabones metálicos para transmisión de potencia.",
+        example: "The chain drive must be lubricated to prevent wear."
+      },
+      {
+        es: "engranaje",
+        en: "gear",
+        area: "Mecánica",
+        explanation: "Rueda dentada que transmite movimiento entre ejes.",
+        example: "The gear ratio determines the output speed."
+      },
+      {
+        es: "engranes",
+        en: "gear set",
+        area: "Mecánica",
+        explanation: "Conjunto de engranajes que trabajan en un sistema.",
+        example: "The gear set inside the gearbox needs inspection."
+      },
+      {
+        es: "piñón",
+        en: "pinion",
+        area: "Mecánica",
+        explanation: "Engranaje pequeño que engrana con uno mayor.",
+        example: "The pinion drives the larger gear connected to the shaft."
+      },
+      {
+        es: "piñones",
+        en: "pinions",
+        area: "Mecánica",
+        explanation: "Conjunto de engranajes pequeños dentro de un sistema.",
+        example: "All pinions should be checked for tooth wear."
+      },
+      {
+        es: "chumacera",
+        en: "bearing housing / pillow block",
+        area: "Mecánica",
+        explanation: "Soporte con alojamiento para un rodamiento o cojinete.",
+        example: "The pillow block supports the conveyor shaft."
+      },
+      {
+        es: "sello mecánico",
+        en: "mechanical seal",
+        area: "Mecánica / Bombas",
+        explanation: "Elemento que evita fuga de fluido entre ejes rotativos y carcasa.",
+        example: "The mechanical seal on the pump is leaking."
+      },
+      {
+        es: "empaquetadura",
+        en: "gland packing",
+        area: "Mecánica / Bombas",
+        explanation: "Sellado mediante cordón o material comprimible alrededor del eje.",
+        example: "The gland packing must be adjusted to reduce leakage."
+      },
+      {
+        es: "sello de aceite",
+        en: "oil seal / shaft seal",
+        area: "Mecánica",
+        explanation: "Elemento que evita la salida de lubricante y la entrada de contaminantes.",
+        example: "Replace the oil seal if you see oil around the shaft."
+      },
+      {
+        es: "lubricante",
+        en: "lubricant",
+        area: "Mecánica / Mantenimiento",
+        explanation: "Sustancia que reduce la fricción y el desgaste.",
+        example: "Use the recommended lubricant for high-temperature applications."
+      },
+      {
+        es: "grasa",
+        en: "grease",
+        area: "Mecánica / Mantenimiento",
+        explanation: "Lubricante semisólido usado en rodamientos y articulaciones.",
+        example: "Apply fresh grease to the bearing every month."
+      },
+      {
+        es: "lubricación",
+        en: "lubrication",
+        area: "Mecánica / Mantenimiento",
+        explanation: "Proceso de aplicación de lubricante a componentes en movimiento.",
+        example: "Proper lubrication extends the service life of the equipment."
+      },
+      {
+        es: "torque",
+        en: "torque",
+        area: "Mecánica / Mecatrónica",
+        explanation: "Momento de fuerza que tiende a hacer girar un cuerpo.",
+        example: "The motor does not provide enough torque at low speed."
+      },
+      {
+        es: "par de torsión",
+        en: "torque",
+        area: "Mecánica",
+        explanation: "Término equivalente a torque en ingeniería.",
+        example: "The torque on the shaft exceeds the design limit."
+      },
+      {
+        es: "carga",
+        en: "load",
+        area: "General de ingeniería",
+        explanation: "Esfuerzo o fuerza aplicada a un componente o sistema.",
+        example: "The load on the structure increases during peak operation."
+      },
+      {
+        es: "esfuerzo",
+        en: "stress",
+        area: "Mecánica / Materiales",
+        explanation: "Fuerza interna por unidad de área en un material.",
+        example: "High stress levels can cause fatigue failure."
+      },
+      {
+        es: "fatiga",
+        en: "fatigue",
+        area: "Mecánica / Materiales",
+        explanation: "Falla progresiva de un material por cargas cíclicas.",
+        example: "Fatigue can appear even if the stress is below the yield strength."
+      },
+      {
+        es: "vibración",
+        en: "vibration",
+        area: "Mecánica / Diagnóstico",
+        explanation: "Oscilaciones mecánicas que pueden indicar desbalance o desgaste.",
+        example: "Excessive vibration suggests a possible bearing failure."
+      },
+      {
+        es: "alineación",
+        en: "alignment",
+        area: "Mecánica / Mantenimiento",
+        explanation: "Relación correcta entre la posición de ejes o componentes.",
+        example: "Proper alignment of the shafts reduces wear and vibration."
+      },
+      {
+        es: "desalineación",
+        en: "misalignment",
+        area: "Mecánica / Mantenimiento",
+        explanation: "Desajuste en la alineación esperada entre componentes.",
+        example: "Misalignment is a common cause of premature bearing failure."
+      },
+      {
+        es: "holgura",
+        en: "clearance / play",
+        area: "Mecánica",
+        explanation: "Espacio libre entre dos piezas que deben acoplarse.",
+        example: "Excessive clearance can lead to instability and noise."
+      },
+      {
+        es: "juego mecánico",
+        en: "mechanical play",
+        area: "Mecánica",
+        explanation: "Movimiento libre no deseado entre componentes.",
+        example: "Mechanical play in the linkage affects positioning accuracy."
+      },
+      {
+        es: "chaveta",
+        en: "key",
+        area: "Mecánica",
+        explanation: "Elemento que une un eje con un cubo para transmitir torque.",
+        example: "The key prevents the hub from rotating on the shaft."
+      },
+      {
+        es: "chavetero",
+        en: "keyway",
+        area: "Mecánica",
+        explanation: "Ranura en el eje o cubo donde se coloca la chaveta.",
+        example: "The keyway must be free of burrs before assembly."
+      },
+      {
+        es: "pasador",
+        en: "pin",
+        area: "Mecánica",
+        explanation: "Elemento cilíndrico que asegura piezas en una posición.",
+        example: "Use a locking pin to secure the joint."
+      },
+      {
+        es: "biela",
+        en: "connecting rod",
+        area: "Mecánica",
+        explanation: "Elemento que transmite movimiento entre un émbolo y un eje.",
+        example: "The connecting rod transfers the force to the crankshaft."
+      },
+      {
+        es: "manivela",
+        en: "crank",
+        area: "Mecánica",
+        explanation: "Brazo que convierte movimiento rotatorio en alternativo o viceversa.",
+        example: "The crank mechanism controls the piston motion."
+      },
+      {
+        es: "cigüeñal",
+        en: "crankshaft",
+        area: "Mecánica",
+        explanation: "Eje acodado que transforma el movimiento alternativo en rotatorio.",
+        example: "The crankshaft must be balanced to reduce vibration."
+      },
+      {
+        es: "cigueñal",
+        en: "crankshaft",
+        area: "Mecánica",
+        explanation: "Variante sin tilde del término cigüeñal.",
+        example: "The crankshaft journal shows signs of wear."
+      },
+      {
+        es: "volante de inercia",
+        en: "flywheel",
+        area: "Mecánica",
+        explanation: "Masa giratoria que almacena energía cinética.",
+        example: "The flywheel helps to smooth out speed fluctuations."
+      },
+      {
+        es: "carcasa",
+        en: "housing / casing",
+        area: "Mecánica",
+        explanation: "Estructura que protege componentes internos.",
+        example: "The pump housing is made of cast iron."
+      },
+      {
+        es: "árbol de transmisión",
+        en: "drive shaft / propeller shaft",
+        area: "Mecánica",
+        explanation: "Eje que transmite potencia desde el motor a otro componente.",
+        example: "The drive shaft connects the gearbox to the differential."
+      },
+      {
+        es: "árbol de levas",
+        en: "camshaft",
+        area: "Mecánica",
+        explanation: "Eje con levas que controla la apertura de válvulas.",
+        example: "The camshaft controls the timing of the valves."
+      },
+
+      // ------- SENSORES, ACTUADORES, CONTROL -------
+      {
+        es: "sensor",
+        en: "sensor",
+        area: "Mecatrónica / Eléctrica",
+        explanation: "Dispositivo que detecta una magnitud física y la convierte en señal.",
+        example: "The temperature sensor is connected to the PLC."
+      },
+      {
+        es: "sensor inductivo",
+        en: "inductive sensor",
+        area: "Automatización / Mecatrónica",
+        explanation: "Sensor que detecta objetos metálicos mediante un campo electromagnético.",
+        example: "The inductive sensor detects the metal target at 5 mm."
+      },
+      {
+        es: "sensor capacitivo",
+        en: "capacitive sensor",
+        area: "Automatización / Mecatrónica",
+        explanation: "Sensor que detecta cambios en la capacitancia, útil para líquidos y sólidos.",
+        example: "The capacitive sensor is used to detect the level in the tank."
+      },
+      {
+        es: "fotocelda",
+        en: "photoelectric sensor / photocell",
+        area: "Automatización",
+        explanation: "Sensor que detecta objetos utilizando un haz de luz.",
+        example: "A photoelectric sensor is used to count the passing products."
+      },
+      {
+        es: "encoder",
+        en: "encoder",
+        area: "Mecatrónica / Control",
+        explanation: "Dispositivo que mide posición o velocidad angular.",
+        example: "The encoder provides feedback for the servo motor."
+      },
+      {
+        es: "servo",
+        en: "servo motor",
+        area: "Mecatrónica / Control",
+        explanation: "Motor con control de posición, velocidad y a veces torque.",
+        example: "The servo motor positions the axis with high precision."
+      },
+      {
+        es: "actuador neumático",
+        en: "pneumatic actuator",
+        area: "Mecatrónica / Neumática",
+        explanation: "Dispositivo que convierte energía del aire comprimido en movimiento.",
+        example: "The pneumatic actuator opens and closes the valve."
+      },
+      {
+        es: "cilindro neumático",
+        en: "pneumatic cylinder",
+        area: "Neumática",
+        explanation: "Actuador lineal impulsado por aire comprimido.",
+        example: "The pneumatic cylinder extends to push the part into position."
+      },
+      {
+        es: "válvula de solenoide",
+        en: "solenoid valve",
+        area: "Neumática / Hidráulica / Automatización",
+        explanation: "Válvula accionada eléctricamente mediante un solenoide.",
+        example: "The solenoid valve controls the air supply to the cylinder."
+      },
+      {
+        es: "contacto seco",
+        en: "dry contact",
+        area: "Eléctrica / Control",
+        explanation: "Contacto libre de potencial usado para señales de control.",
+        example: "The relay provides a dry contact for the PLC input."
+      },
+
+      // ------- AUTOMATIZACIÓN INDUSTRIAL -------
+      {
+        es: "PLC",
+        en: "PLC (Programmable Logic Controller)",
+        area: "Automatización",
+        explanation: "Controlador lógico programable para procesos industriales.",
+        example: "The PLC controls all safety interlocks in the system."
+      },
+      {
+        es: "HMI",
+        en: "HMI (Human Machine Interface)",
+        area: "Automatización",
+        explanation: "Interfaz gráfica para la interacción operador-máquina.",
+        example: "The HMI displays alarms and process variables."
+      },
+      {
+        es: "SCADA",
+        en: "SCADA (Supervisory Control and Data Acquisition)",
+        area: "Automatización",
+        explanation: "Sistema de supervisión y adquisición de datos a nivel planta.",
+        example: "The SCADA system logs data from all remote stations."
+      },
+      {
+        es: "variador",
+        en: "frequency inverter / VFD",
+        area: "Eléctrica / Control",
+        explanation: "Equipo que controla la velocidad de motores de inducción.",
+        example: "The VFD reduces energy consumption at partial load."
+      },
+      {
+        es: "arrancador suave",
+        en: "soft starter",
+        area: "Eléctrica / Control",
+        explanation: "Equipo que limita la corriente de arranque de un motor.",
+        example: "A soft starter minimizes mechanical stress during start-up."
+      },
+      {
+        es: "contactor",
+        en: "contactor",
+        area: "Eléctrica",
+        explanation: "Interruptor controlado eléctricamente para maniobra de potencia.",
+        example: "The contactor energizes the motor when the start button is pressed."
+      },
+      {
+        es: "relé",
+        en: "relay",
+        area: "Eléctrica / Control",
+        explanation: "Dispositivo que abre o cierra contactos mediante una bobina.",
+        example: "The relay output is used to activate an alarm buzzer."
+      },
+      {
+        es: "breaker",
+        en: "circuit breaker",
+        area: "Eléctrica",
+        explanation: "Interruptor automático que protege contra sobrecorriente.",
+        example: "The circuit breaker trips when the current exceeds the limit."
+      },
+      {
+        es: "disyuntor",
+        en: "circuit breaker",
+        area: "Eléctrica",
+        explanation: "Término común para interruptor automático de protección.",
+        example: "The main circuit breaker must be locked out before maintenance."
+      },
+      {
+        es: "fusible",
+        en: "fuse",
+        area: "Eléctrica",
+        explanation: "Elemento de protección que se funde ante sobrecorriente.",
+        example: "Replace the fuse if the circuit remains open."
+      },
+      {
+        es: "tablero de control",
+        en: "control panel",
+        area: "Eléctrica / Automatización",
+        explanation: "Ensamble que contiene dispositivos de control y protección.",
+        example: "The control panel includes the PLC, relays and power supplies."
+      },
+      {
+        es: "gabinete",
+        en: "enclosure / cabinet",
+        area: "Eléctrica",
+        explanation: "Caja o estructura que protege equipos eléctricos.",
+        example: "The enclosure must be rated for outdoor installation."
+      },
+      {
+        es: "puesta a tierra",
+        en: "earthing / grounding",
+        area: "Eléctrica / Seguridad",
+        explanation: "Conexión de partes a tierra para seguridad eléctrica.",
+        example: "All metallic parts must have proper grounding."
+      },
+      {
+        es: "sobrecarga",
+        en: "overload",
+        area: "Eléctrica / Mecánica",
+        explanation: "Condición en la que la carga excede la capacidad nominal.",
+        example: "Overload can overheat the motor windings."
+      },
+      {
+        es: "cortocircuito",
+        en: "short circuit",
+        area: "Eléctrica",
+        explanation: "Conexión de baja impedancia entre puntos de distinto potencial.",
+        example: "A short circuit can cause severe damage if not protected."
+      }
+      // === Nuevos términos de la tabla que compartiste ===
+  ,
+  {
+    es: "A.T.P.",
+    en: "Roustabout",
+    area: "Perforación / Petróleo",
+    explanation: "Término técnico usado en operaciones petroleras.",
+    example: ""
+  },
+  {
+    es: "Abajo",
+    en: "Down",
+    area: "General",
+    explanation: "Indicador de dirección hacia abajo.",
+    example: ""
+  },
+  {
+    es: "Abandono de plataforma",
+    en: "Abandon ship",
+    area: "Seguridad / Petróleo",
+    explanation: "Orden de abandono de la plataforma o embarcación.",
+    example: ""
+  },
+  {
+    es: "Abandono de pozo por chatarra",
+    en: "Junk to junk a hole",
+    area: "Perforación / Petróleo",
+    explanation: "Frase relacionada con abandono de pozo por presencia de chatarra.",
+    example: ""
+  },
+  {
+    es: "Abierto",
+    en: "Open",
+    area: "General",
+    explanation: "Estado de un dispositivo o equipo que no está cerrado.",
+    example: ""
+  },
+  {
+    es: "Abrazadera",
+    en: "Clamps",
+    area: "Mecánica / Tuberías",
+    explanation: "Dispositivo para sujetar piezas o tuberías.",
+    example: ""
+  },
+  {
+    es: "Abrazadera de barras de susp.",
+    en: "Rod hanger clamp",
+    area: "Mecánica / Tuberías",
+    explanation: "Abrazadera de sujeción para barras de suspensión.",
+    example: ""
+  },
+  {
+    es: "Abrazadera de tuberia",
+    en: "Pipe clamp",
+    area: "Mecánica / Tuberías",
+    explanation: "Abrazadera para soporte o sujeción de tuberías.",
+    example: ""
+  },
+  {
+    es: "Abre la valvula",
+    en: "Open the valve",
+    area: "Operación",
+    explanation: "Instrucción para abrir una válvula.",
+    example: ""
+  },
+  {
+    es: "Abrochar cinturón de seguridad",
+    en: "Fasten safety belt",
+    area: "Seguridad",
+    explanation: "Instrucción de seguridad para ajustar el cinturón.",
+    example: ""
+  },
+  {
+    es: "Aceite",
+    en: "Oil",
+    area: "Mecánica / Lubricación",
+    explanation: "Fluido lubricante o hidrocarburo según contexto.",
+    example: ""
+  },
+  {
+    es: "Aceitera",
+    en: "Oil can",
+    area: "Herramientas",
+    explanation: "Recipiente o herramienta para aplicar aceite.",
+    example: ""
+  },
+  {
+    es: "Aceitoso",
+    en: "Oily",
+    area: "General",
+    explanation: "Que contiene o está cubierto de aceite.",
+    example: ""
+  },
+  {
+    es: "Acero monel",
+    en: "Monel steel",
+    area: "Materiales",
+    explanation: "Aleación especial resistente a la corrosión.",
+    example: ""
+  },
+  {
+    es: "Acido sulfurico",
+    en: "Hydrogen sulfide",
+    area: "Química / Petróleo",
+    explanation: "Gas tóxico asociado frecuentemente a H₂S en pozos.",
+    example: ""
+  },
+  {
+    es: "Acostar / Asentar",
+    en: "Lay down",
+    area: "Operación",
+    explanation: "Acción de colocar o recostar tubería o equipo.",
+    example: ""
+  },
+  {
+    es: "Actuador",
+    en: "Actuator",
+    area: "Mecatrónica / Control",
+    explanation: "Dispositivo que convierte energía en movimiento.",
+    example: ""
+  },
+  {
+    es: "Acumuladores",
+    en: "Accumulators",
+    area: "Hidráulica / Neumática",
+    explanation: "Dispositivos que almacenan energía fluida.",
+    example: ""
+  },
+  {
+    es: "Afilar",
+    en: "Sharpen",
+    area: "Herramientas",
+    explanation: "Acción de dar filo a una herramienta.",
+    example: ""
+  },
+  {
+    es: "Aflojar",
+    en: "Loosen",
+    area: "Mecánica",
+    explanation: "Reducir tensión o apriete de un elemento.",
+    example: ""
+  },
+  {
+    es: "Aforo",
+    en: "Well test",
+    area: "Perforación / Producción",
+    explanation: "Prueba de un pozo para conocer su capacidad.",
+    example: ""
+  },
+  {
+    es: "Agua de mar",
+    en: "Sea water",
+    area: "Fluidos",
+    explanation: "Agua proveniente del mar usada en procesos.",
+    example: ""
+  },
+  {
+    es: "Agua de perforacion",
+    en: "Drill water",
+    area: "Perforación / Fluidos",
+    explanation: "Agua utilizada como fluido de perforación.",
+    example: ""
+  },
+  {
+    es: "Alarma de fuego",
+    en: "Fire alarm",
+    area: "Seguridad",
+    explanation: "Sistema de alerta ante presencia de fuego.",
+    example: ""
+  },
+  {
+    es: "Aleta de estabilizador",
+    en: "Stabilizer blade",
+    area: "Perforación / Herramientas",
+    explanation: "Aleta de estabilizador en herramientas de perforación.",
+    example: ""
+  },
+  {
+    es: "Almacen",
+    en: "Store room",
+    area: "Logística",
+    explanation: "Área destinada al almacenamiento de materiales.",
+    example: ""
+  },
+  {
+    es: "Altura",
+    en: "Height",
+    area: "Mediciones",
+    explanation: "Dimensión vertical o distancia en altura.",
+    example: ""
+  },
+  {
+    es: "Amortiguador",
+    en: "Shock absorber",
+    area: "Mecánica",
+    explanation: "Elemento que reduce impactos o vibraciones.",
+    example: ""
+  },
+  {
+    es: "Ampolla",
+    en: "Bladder",
+    area: "Hidráulica / Fluidos",
+    explanation: "Elemento flexible usado en acumuladores o tanques.",
+    example: ""
+  },
+  {
+    es: "Apagar / Desconectar",
+    en: "Turn off",
+    area: "Operación",
+    explanation: "Acción de detener un equipo o circuito.",
+    example: ""
+  },
+  {
+    es: "Aparejo",
+    en: "Rigging",
+    area: "Izaje / Maniobras",
+    explanation: "Conjunto de equipos y cuerdas para izaje.",
+    example: ""
+  },
+  {
+    es: "Aparejo / Polea",
+    en: "Pulley",
+    area: "Mecánica",
+    explanation: "Sistema de poleas para levantar o mover cargas.",
+    example: ""
+  },
+  {
+    es: "Aparejo de produccion",
+    en: "Production string",
+    area: "Producción / Petróleo",
+    explanation: "Conjunto de tuberías y herramientas de producción.",
+    example: ""
+  },
+  {
+    es: "Apretar",
+    en: "Tighten",
+    area: "Mecánica",
+    explanation: "Aplicar torque para ajustar un elemento.",
+    example: ""
+  },
+  {
+    es: "Arandela de seguridad",
+    en: "Lock washer",
+    area: "Mecánica",
+    explanation: "Arandela diseñada para evitar que se aflojen pernos.",
+    example: ""
+  },
+  {
+    es: "Araña",
+    en: "Spider",
+    area: "Perforación",
+    explanation: "Herramienta para sujetar tubería en boca de pozo.",
+    example: ""
+  },
+  {
+    es: "Arbol de estrangulacion",
+    en: "Choke manifold",
+    area: "Producción / Control de pozo",
+    explanation: "Conjunto de válvulas y estranguladores para el control de flujo.",
+    example: ""
+  },
+  {
+    es: "Arbol de polea",
+    en: "Pulley beam",
+    area: "Izaje / Estructuras",
+    explanation: "Viga o soporte donde se montan poleas.",
+    example: ""
+  },
+  {
+    es: "Arco con segueta",
+    en: "Hack saw",
+    area: "Herramientas",
+    explanation: "Sierra manual para cortar metal.",
+    example: ""
+  },
+  {
+    es: "Arena",
+    en: "Sand",
+    area: "Fluidos / Formación",
+    explanation: "Partículas sólidas presentes en formación o lodos.",
+    example: ""
+  },
+  {
+    es: "Argolla / Anillo / Armella",
+    en: "Ring",
+    area: "Herrajes",
+    explanation: "Elemento anular para sujeción o izaje.",
+    example: ""
+  },
+  {
+    es: "Ariete",
+    en: "Rams",
+    area: "Control de pozo",
+    explanation: "Elemento móvil de preventor que sella la tubería.",
+    example: ""
+  },
+  {
+    es: "Ariete anular",
+    en: "Annular ram",
+    area: "Control de pozo",
+    explanation: "Tipo de preventor con elemento anular de sellado.",
+    example: ""
+  },
+  {
+    es: "Ariete ciego",
+    en: "Blind ram",
+    area: "Control de pozo",
+    explanation: "Rams diseñados para cerrar completamente sin tubería.",
+    example: ""
+  },
+  {
+    es: "Ariete de tubo",
+    en: "Pipe ram",
+    area: "Control de pozo",
+    explanation: "Rams que sellan alrededor de la tubería.",
+    example: ""
+  },
+  {
+    es: "Arietes",
+    en: "Rams",
+    area: "Control de pozo",
+    explanation: "Conjunto de rams en un preventor.",
+    example: ""
+  },
+  {
+    es: "Armando",
+    en: "Nipple up",
+    area: "Perforación / Ensamble",
+    explanation: "Armado o montaje de equipos en boca de pozo.",
+    example: ""
+  },
+  {
+    es: "Armar",
+    en: "Make up",
+    area: "Mecánica / Ensamble",
+    explanation: "Ensamblar o ajustar elementos roscados.",
+    example: ""
+  },
+  {
+    es: "Cabo de amarre",
+    en: "Mooring line",
+    area: "Marina / Plataformas",
+    explanation: "Cabo utilizado para amarrar embarcaciones o plataformas.",
+    example: ""
+  },
+  {
+    es: "Cabrestante",
+    en: "Cathead",
+    area: "Perforación",
+    explanation: "Tambor o dispositivo para izaje mediante cuerda.",
+    example: ""
+  },
+  {
+    es: "Cada",
+    en: "Each",
+    area: "Inventarios / Logística",
+    explanation: "Indica cantidad por unidad.",
+    example: ""
+  },
+  {
+    es: "Cadena",
+    en: "Chain",
+    area: "Mecánica / Izaje",
+    explanation: "Conjunto de eslabones metálicos.",
+    example: ""
+  },
+  {
+    es: "Caiman / Amarre de cable",
+    en: "Rope grab",
+    area: "Seguridad / Izaje",
+    explanation: "Dispositivo para sujetar o asegurar un cable o cuerda.",
+    example: ""
+  },
+  {
+    es: "Caimanes electricos",
+    en: "Squeeze clamps",
+    area: "Herramientas / Eléctrica",
+    explanation: "Abrazaderas o pinzas para cables eléctricos.",
+    example: ""
+  },
+  {
+    es: "Caja",
+    en: "Box",
+    area: "General / Almacenamiento",
+    explanation: "Recipiente o contenedor.",
+    example: ""
+  },
+  {
+    es: "Caja de herramientas",
+    en: "Tool box",
+    area: "Herramientas",
+    explanation: "Caja para almacenar herramientas.",
+    example: ""
+  },
+  {
+    es: "Cajas metalicas de herramientas",
+    en: "Cargo Basket",
+    area: "Logística / Offshore",
+    explanation: "Canastilla metálica para transporte de herramientas.",
+    example: ""
+  },
+  {
+    es: "Calibradores",
+    en: "Calipers",
+    area: "Medición",
+    explanation: "Herramienta para medir diámetros y espesores.",
+    example: ""
+  },
+  {
+    es: "Cama",
+    en: "Bed",
+    area: "General",
+    explanation: "Cama o superficie de apoyo según contexto.",
+    example: ""
+  },
+  {
+    es: "Cambio",
+    en: "Change",
+    area: "General",
+    explanation: "Modificación o sustitución de algo.",
+    example: ""
+  },
+  {
+    es: "Cambio de carril",
+    en: "Side tracking",
+    area: "Perforación",
+    explanation: "Desviación lateral de un pozo existente.",
+    example: ""
+  },
+  {
+    es: "Cambio de guardia",
+    en: "Crew change",
+    area: "Operaciones / Personal",
+    explanation: "Relevo de personal en turno.",
+    example: ""
+  },
+  {
+    es: "Camilla",
+    en: "Stretcher",
+    area: "Seguridad / Médica",
+    explanation: "Camilla para traslado de personal.",
+    example: ""
+  },
+  {
+    es: "Camisa",
+    en: "Pump liner",
+    area: "Bombas",
+    explanation: "Camisa o liner interno de bomba.",
+    example: ""
+  },
+  {
+    es: "Camisa / Forro",
+    en: "Jacket",
+    area: "Estructuras / Recubrimientos",
+    explanation: "Revestimiento o forro exterior.",
+    example: ""
+  },
+  {
+    es: "Canal",
+    en: "Ditch",
+    area: "Obra civil / Drenaje",
+    explanation: "Zanja o canal de drenaje.",
+    example: ""
+  },
+  {
+    es: "Canasta",
+    en: "Basket",
+    area: "Logística",
+    explanation: "Canastilla para transporte de materiales.",
+    example: ""
+  },
+  {
+    es: "Canasta chatarrera",
+    en: "Junk basket",
+    area: "Perforación",
+    explanation: "Herramienta para recuperar chatarra del pozo.",
+    example: ""
+  },
+  {
+    es: "Cantidad",
+    en: "Quantity",
+    area: "Inventarios / Logística",
+    explanation: "Número de unidades de un material.",
+    example: ""
+  },
+  {
+    es: "Cantilever / Pasarela",
+    en: "Cantilever",
+    area: "Estructuras",
+    explanation: "Elemento en voladizo o pasarela soportada en un solo extremo.",
+    example: ""
+  },
+  {
+    es: "Capa / estrato",
+    en: "Layer",
+    area: "Geología / General",
+    explanation: "Capa de material o formación.",
+    example: ""
+  },
+  {
+    es: "Careta",
+    en: "Face shield",
+    area: "Seguridad",
+    explanation: "Protección facial contra impactos o salpicaduras.",
+    example: ""
+  },
+  {
+    es: "Carrete",
+    en: "Spool",
+    area: "Tuberías / Cables",
+    explanation: "Carrete o spool de manguera, cable o tubería.",
+    example: ""
+  },
+  {
+    es: "Carrete de manguera",
+    en: "Hose reel",
+    area: "Mangueras / Incendio",
+    explanation: "Carrete para enrollar y desenrollar mangueras.",
+    example: ""
+  },
+  {
+    es: "Carrete tambor",
+    en: "Reel",
+    area: "Tuberías / Cables",
+    explanation: "Tambor para enrollar líneas o cables.",
+    example: ""
+  },
+  {
+    es: "Casillero",
+    en: "Locker",
+    area: "Almacenamiento / Personal",
+    explanation: "Casillero o compartimiento para objetos personales.",
+    example: ""
+  },
+  {
+    es: "Cementacion a presion",
+    en: "Squeeze cement",
+    area: "Cementación",
+    explanation: "Operación de cementación forzada a presión.",
+    example: ""
+  },
+  {
+    es: "Cementado",
+    en: "Cemented",
+    area: "Cementación",
+    explanation: "Estado de algo que ya fue cementado.",
+    example: ""
+  },
+  {
+    es: "Cementando",
+    en: "Cementing",
+    area: "Cementación",
+    explanation: "Proceso de colocación de cemento en el pozo.",
+    example: ""
+  },
+  {
+    es: "Centrador",
+    en: "Centralizer",
+    area: "Perforación / Cementación",
+    explanation: "Dispositivo que centra la tubería dentro del pozo.",
+    example: ""
+  },
+  {
+    es: "Centrifuga",
+    en: "Centrifuge",
+    area: "Procesos / Fluidos",
+    explanation: "Equipo que separa fases mediante fuerza centrífuga.",
+    example: ""
+  },
+  {
+    es: "Cepillo de alambre",
+    en: "Wire brush",
+    area: "Herramientas",
+    explanation: "Cepillo con cerdas metálicas para limpieza.",
+    example: ""
+  },
+  {
+    es: "Cerrado",
+    en: "Close",
+    area: "Operación",
+    explanation: "Estado de un equipo o válvula cerrada.",
+    example: ""
+  },
+  {
+    es: "Cerrar valvula",
+    en: "Close valve",
+    area: "Operación",
+    explanation: "Instrucción para cerrar una válvula.",
+    example: ""
+  },
+  {
+    es: "Cerrojo",
+    en: "Latch",
+    area: "Herrajes",
+    explanation: "Mecanismo de cierre para puertas o equipos.",
+    example: ""
+  },
+  {
+    es: "Chaleco Salvavidas",
+    en: "Life jacket",
+    area: "Seguridad / Marina",
+    explanation: "Dispositivo personal de flotación.",
+    example: ""
+  },
+  {
+    es: "Changero",
+    en: "Monkey board",
+    area: "Perforación",
+    explanation: "Plataforma elevada donde trabaja el perforador auxiliar.",
+    example: ""
+  },
+  {
+    es: "Chango",
+    en: "Derrick man",
+    area: "Perforación",
+    explanation: "Trabajador que opera en la estructura del mástil.",
+    example: ""
+  },
+  {
+    es: "Changuera",
+    en: "Derrick",
+    area: "Perforación",
+    explanation: "Estructura torre o mástil de perforación.",
+    example: ""
+  },
+  {
+    es: "Chaqueta de lodo",
+    en: "Mud bucket",
+    area: "Perforación",
+    explanation: "Recipiente para contener lodo al desconectar tubería.",
+    example: ""
+  },
+  {
+    es: "Charnela",
+    en: "Flapper valve",
+    area: "Válvulas",
+    explanation: "Válvula con elemento tipo compuerta abatible.",
+    example: ""
+  },
+  {
+    es: "Chatarra",
+    en: "Junk",
+    area: "Perforación / Materiales",
+    explanation: "Restos metálicos o piezas inservibles.",
+    example: ""
+  },
+  {
+    es: "Chico / Poco",
+    en: "Small",
+    area: "General",
+    explanation: "De tamaño o cantidad reducida.",
+    example: ""
+  },
+  {
+    es: "Cincel",
+    en: "Chisel",
+    area: "Herramientas",
+    explanation: "Herramienta de corte para trabajar materiales.",
+    example: ""
+  },
+  {
+    es: "Cinta",
+    en: "Tape",
+    area: "General",
+    explanation: "Cinta adhesiva o de marcado.",
+    example: ""
+  },
+  {
+    es: "Cinta aislante",
+    en: "Electric tape",
+    area: "Eléctrica",
+    explanation: "Cinta aislante para conductores eléctricos.",
+    example: ""
+  }
+];
+
+    // FUNCIÓN PRINCIPAL DEL SISTEMA EXPERTO
+    function analyzeText() {
+      const inputText = document.getElementById("inputText").value.toLowerCase();
+      const resultsDiv = document.getElementById("results");
+      resultsDiv.innerHTML = "";
+
+      if (!inputText.trim()) {
+        resultsDiv.innerHTML = "<p class='no-match'>Escribe texto en español con palabras técnicas de ingeniería.</p>";
+        return;
+      }
+
+      let matches = 0;
+
+      TECH_TERMS.forEach(term => {
+        const termLower = term.es.toLowerCase();
+        if (inputText.includes(termLower)) {
+          matches++;
+
+          const block = document.createElement("div");
+          block.className = "result-block";
+
+          block.innerHTML = `
+            <div class="result-header">
+              <div>
+                <span class="tag"><span>ES:</span>&nbsp;${term.es}</span>
+                <span class="tag"><span>EN:</span>&nbsp;${term.en}</span>
+              </div>
+              <span style="font-size:0.7rem;color:#9ca3af;">${term.area}</span>
+            </div>
+
+            <p><span class="label-strong">Traducción técnica:</span> ${term.en}</p>
+            <p><span class="label-strong">Explicación:</span> ${term.explanation}</p>
+            <p><span class="label-strong">Ejemplo:</span> ${term.example}</p>
+          `;
+
+          resultsDiv.appendChild(block);
+        }
+      });
+
+      if (matches === 0) {
+        resultsDiv.innerHTML = `
+          <p class="no-match">
+            No se encontraron términos de la base de conocimiento en tu texto.<br>
+            Puedes ampliar el glosario editando el arreglo <code>TECH_TERMS</code> en el código.
+          </p>
+        `;
+      }
+    }
+
+    document.getElementById("checkBtn").addEventListener("click", analyzeText);
+  </script>
+</body>
+</html>
+
